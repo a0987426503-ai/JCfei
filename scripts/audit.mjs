@@ -108,17 +108,12 @@ for (const gp of expectedGoPaths) {
 if (!indexHtml.includes('编辑精选 · 全场景多梯度')) errors.push('index.html missing flagship badge')
 if (!indexHtml.includes('前往 环球梯 注册 / 选购')) errors.push('index.html missing flagship CTA')
 
-// Check Cloudflare Pages _redirects & robots.txt & absence of .htaccess
+// Check absence of .htaccess & _redirects (avoid Cloudflare code 100324) and presence of robots.txt
 if (fs.existsSync('docs/.vitepress/dist/.htaccess')) {
-  errors.push('docs/.vitepress/dist/.htaccess should NOT exist for CF Pages')
+  errors.push('docs/.vitepress/dist/.htaccess should NOT exist for Cloudflare')
 }
-const redirectsTxt = fs.readFileSync('docs/.vitepress/dist/_redirects', 'utf8')
-if (!redirectsTxt.includes('/index.html / 301')) errors.push('_redirects missing /index.html 301')
-if (!redirectsTxt.includes('https://www.jichangfei.top/* https://jichangfei.top/:splat 301')) {
-  errors.push('_redirects missing www 301')
-}
-for (const gp of expectedGoPaths) {
-  if (!redirectsTxt.includes(`${gp} `)) errors.push(`_redirects missing 302 rule for ${gp}`)
+if (fs.existsSync('docs/.vitepress/dist/_redirects')) {
+  errors.push('docs/.vitepress/dist/_redirects should NOT exist for Cloudflare (code 100324)')
 }
 const robotsTxt = fs.readFileSync('docs/.vitepress/dist/robots.txt', 'utf8')
 if (!robotsTxt.includes('Disallow: /go/')) errors.push('robots.txt missing Disallow: /go/')
@@ -132,7 +127,6 @@ for (const f of previewFiles) {
 }
 
 for (const extra of [
-  'docs/.vitepress/dist/_redirects',
   'docs/.vitepress/dist/sitemap.xml',
   'docs/.vitepress/dist/feed.xml',
   'docs/.vitepress/dist/robots.txt',

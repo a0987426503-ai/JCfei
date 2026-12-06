@@ -927,3 +927,15 @@ html.dark .gdb-table tbody tr.is-flagship {
     overflow-x: auto;
   }
 }
+
+/* Center desktop top navigation menu between brand title and right utility controls */
+@media (min-width: 768px) {
+  .VPNavBar .VPNavBarSearch {
+    display: none;
+  }
+
+  .VPNavBar .VPNavBarMenu.menu {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

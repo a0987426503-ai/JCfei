@@ -116,7 +116,7 @@ ${rssItems}
 `
 fs.writeFileSync(path.join(DIST_DIR, 'feed.xml'), feedXml, 'utf8')
 
-// 5. Write robots.txt (Disallow /go/) & IndexNow key file (no .htaccess for Cloudflare Pages)
+// 5. Write robots.txt (Disallow /go/) & IndexNow key file (no .htaccess or _redirects for Cloudflare)
 const robotsTxt = `User-agent: *
 Allow: /
 Disallow: /go/
@@ -125,6 +125,7 @@ Sitemap: ${SITE_URL}/sitemap.xml
 `
 fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), robotsTxt, 'utf8')
 fs.rmSync(path.join(DIST_DIR, '.htaccess'), { force: true })
+fs.rmSync(path.join(DIST_DIR, '_redirects'), { force: true })
 fs.writeFileSync(path.join(DIST_DIR, `${INDEXNOW_KEY}.txt`), `${INDEXNOW_KEY}`, 'utf8')
 
 // 6. Build ./local-preview/ for direct file:// double-click browsing
@@ -132,19 +133,12 @@ console.log('[postbuild] Generating offline ./local-preview/ bundle...')
 fs.rmSync(PREVIEW_DIR, { recursive: true, force: true })
 fs.cpSync(DIST_DIR, PREVIEW_DIR, { recursive: true })
 
-// Parse /go/* rules from _redirects to create offline stub redirects in local-preview/go/*.html
-const redirectsFile = path.join(DIST_DIR, '_redirects')
+// Read /go/* mappings from docs/data/affiliates.ts to create offline stub redirects in local-preview/go/*.html
+const affiliatesSource = fs.readFileSync(path.join(ROOT_DIR, 'docs', 'data', 'affiliates.ts'), 'utf8')
 const goRedirects = new Map()
-if (fs.existsSync(redirectsFile)) {
-  const lines = fs.readFileSync(redirectsFile, 'utf8').split(/\r?\n/)
-  for (const line of lines) {
-    const trimmed = line.trim()
-    if (!trimmed || trimmed.startsWith('#')) continue
-    const parts = trimmed.split(/\s+/)
-    if (parts.length >= 3 && parts[0].startsWith('/go/') && parts[2] === '302') {
-      goRedirects.set(parts[0], parts[1])
-    }
-  }
+const goEntryRegex = /goPath:\s*['"]([^'"]+)['"][\s\S]*?affiliateUrl:\s*['"]([^'"]+)['"]/g
+for (const match of affiliatesSource.matchAll(goEntryRegex)) {
+  goRedirects.set(match[1], match[2])
 }
 
 const previewGoDir = path.join(PREVIEW_DIR, 'go')
