@@ -11,7 +11,9 @@ function walk(dir) {
   return out
 }
 
-const distFiles = walk('docs/.vitepress/dist').filter((f) => f.endsWith('.html') && !f.endsWith('404.html'))
+const distFiles = walk('docs/.vitepress/dist').filter(
+  (f) => f.endsWith('.html') && !f.endsWith('404.html') && !f.includes(`${path.sep}go${path.sep}`)
+)
 const previewFiles = walk('local-preview').filter(
   (f) => f.endsWith('.html') && !f.endsWith('404.html') && !f.includes(`${path.sep}go${path.sep}`)
 )
@@ -118,6 +120,29 @@ if (fs.existsSync('docs/.vitepress/dist/_redirects')) {
 const robotsTxt = fs.readFileSync('docs/.vitepress/dist/robots.txt', 'utf8')
 if (!robotsTxt.includes('Disallow: /go/')) errors.push('robots.txt missing Disallow: /go/')
 if (!robotsTxt.includes('Sitemap: https://jichangfei.top/sitemap.xml')) errors.push('robots.txt missing Sitemap')
+
+// Verify static /go/<slug>/index.html redirect pages exist and have required tags
+for (const gp of expectedGoPaths) {
+  const slug = gp.replace(/^\/go\//, '')
+  const goIndex = path.join('docs/.vitepress/dist/go', slug, 'index.html')
+  if (!fs.existsSync(goIndex)) {
+    errors.push(`Missing static redirect page: ${goIndex}`)
+    continue
+  }
+  const goHtml = fs.readFileSync(goIndex, 'utf8')
+  if (!goHtml.includes('<meta name="robots" content="noindex, nofollow"')) {
+    errors.push(`${goIndex}: missing noindex, nofollow meta`)
+  }
+  if (!goHtml.includes('<meta http-equiv="refresh" content="0;url=https://')) {
+    errors.push(`${goIndex}: missing meta refresh`)
+  }
+  if (!goHtml.includes('window.location.replace("https://')) {
+    errors.push(`${goIndex}: missing window.location.replace`)
+  }
+  if (!/<a\s+href="https:\/\/[^"]+"/i.test(goHtml)) {
+    errors.push(`${goIndex}: missing fallback <a> link`)
+  }
+}
 
 for (const f of previewFiles) {
   const html = fs.readFileSync(f, 'utf8')

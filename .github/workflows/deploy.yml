@@ -30,7 +30,7 @@ jobs:
         run: npm ci
 
       - name: Build VitePress site, Pagefind index and Sitemap
-        run: npx vitepress build docs && node scripts/postbuild.mjs
+        run: node scripts/generate-go-redirects.mjs && npx vitepress build docs && node scripts/postbuild.mjs
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

@@ -50,10 +50,14 @@ console.log('[postbuild] Running Pagefind indexing...')
 const pagefindBin = path.join(ROOT_DIR, 'node_modules', 'pagefind', 'lib', 'runner', 'bin.cjs')
 execFileSync(process.execPath, [pagefindBin, '--site', DIST_DIR], { stdio: 'inherit' })
 
-// 2. Collect all HTML pages (exclude 404.html)
+// 2. Collect all HTML pages (exclude 404.html, pagefind/, and /go/ redirect stubs)
 const allDistFiles = walkFiles(DIST_DIR)
 const htmlFiles = allDistFiles.filter(
-  (f) => f.endsWith('.html') && !f.endsWith(`${path.sep}404.html`) && !f.includes(`${path.sep}pagefind${path.sep}`)
+  (f) =>
+    f.endsWith('.html') &&
+    !f.endsWith(`${path.sep}404.html`) &&
+    !f.includes(`${path.sep}pagefind${path.sep}`) &&
+    !f.includes(`${path.sep}go${path.sep}`)
 )
 
 const todayIso = new Date().toISOString()

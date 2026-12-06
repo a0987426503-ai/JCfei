@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vitepress dev docs",
-    "build": "vitepress build docs && node scripts/postbuild.mjs && node scripts/push-sitemap-indexnow.mjs",
-    "build:offline": "vitepress build docs && node scripts/postbuild.mjs",
+    "dev": "node scripts/generate-go-redirects.mjs && vitepress dev docs",
+    "build": "node scripts/generate-go-redirects.mjs && vitepress build docs && node scripts/postbuild.mjs && node scripts/push-sitemap-indexnow.mjs",
+    "build:offline": "node scripts/generate-go-redirects.mjs && vitepress build docs && node scripts/postbuild.mjs",
     "indexnow:sitemap": "node scripts/push-sitemap-indexnow.mjs",
     "preview": "vitepress preview docs",
     "check:types": "tsc --noEmit",
